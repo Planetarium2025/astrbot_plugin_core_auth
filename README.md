@@ -1,3 +1,5 @@
+<p align="center"><img src="logo.png" width="180" alt="astrbot_plugin_core_auth"></p>
+
 # 权限核心 astrbot_plugin_core_auth
 
 提供三级角色与能力点门禁、管理员指令组、管理员指令优先、纯文本兜底、消息钩子扩展、操作审计与 token 用量统计。它是整套插件生态的地基，兄弟插件的权限判定都走它。
