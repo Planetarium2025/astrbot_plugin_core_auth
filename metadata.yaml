@@ -4,8 +4,8 @@ display_name: 权限核心
 short_desc: 三级角色与能力点门禁、管理员指令组与审计
 desc: |
   权限核心插件，整套插件生态的地基。提供三级角色与能力点门禁、admin 指令组、管理员指令优先、纯文本兜底、消息钩子扩展 API、管理员动作审计、工具调用审计与 token 用量统计。无前置依赖，未安装时兄弟插件优雅降级。
-author: 秉烛
+author: 秉烛
 repo: https://github.com/Planetarium2025/astrbot_plugin_core_auth
-version: 1.0.0
+version: 1.0.1
 support_platforms:
   - aiocqhttp

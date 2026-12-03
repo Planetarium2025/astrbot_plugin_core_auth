@@ -890,7 +890,9 @@ class CoreAuthPlugin(Star):
         except Exception:  # noqa: BLE001
             part = {"type": "text", "text": text}
         try:
-            marker = getattr(part, "mark_as_temp", None)
+            marker = getattr(part, "mark_as_temp", None) or getattr(
+                part, "make_as_temp", None
+            )
             if callable(marker):
                 marked = marker()
                 if marked is not None:
@@ -1116,9 +1118,25 @@ class CoreAuthPlugin(Star):
     def cmd_admin(self):
         """管理员管理指令组。"""
 
-    def _resolve_store_path(self) -> Optional[str]:
+    def _resolve_store_dir(self) -> str:
+        """持久化目录：统一落到 data/plugin_data/<plugin_name>/。
+
+        优先用官方路径助手 get_astrbot_plugin_data_path()；拿不到时回退到
+        上下文暴露的 data 目录，再回退到 ASTRBOT_ROOT / ~/.astrbot。
+        不写插件自身目录，也不写 data/plugins。
+        """
+        try:
+            from astrbot.core.utils.astrbot_path import (  # type: ignore
+                get_astrbot_plugin_data_path,
+            )
+
+            root = get_astrbot_plugin_data_path()
+            if root:
+                return os.path.join(str(root), PLUGIN_NAME)
+        except Exception:  # noqa: BLE001
+            pass
         base = None
-        for attr in ("base_dir", "data_dir"):
+        for attr in ("data_dir", "base_dir"):
             try:
                 value = getattr(self.context, attr, None)
             except Exception:
@@ -1127,10 +1145,17 @@ class CoreAuthPlugin(Star):
                 base = str(value)
                 break
         if base:
-            return os.path.join(base, "plugins", PLUGIN_NAME, "admins.json")
-        return os.path.join(
-            os.path.dirname(os.path.abspath(__file__)), "data", "admins.json"
+            normalized = os.path.normpath(base)
+            if os.path.basename(normalized) == "data":
+                return os.path.join(normalized, "plugin_data", PLUGIN_NAME)
+            return os.path.join(normalized, "data", "plugin_data", PLUGIN_NAME)
+        astrbot_root = os.environ.get("ASTRBOT_ROOT") or os.path.join(
+            os.path.expanduser("~"), ".astrbot"
         )
+        return os.path.join(astrbot_root, "data", "plugin_data", PLUGIN_NAME)
+
+    def _resolve_store_path(self) -> Optional[str]:
+        return os.path.join(self._resolve_store_dir(), "admins.json")
 
     def _override_conf(self, key: str):
         defaults = {
